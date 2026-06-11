@@ -1,0 +1,3 @@
+# This directory contains processed training data for fine-tuning.
+# Run: python scripts/manage.py prep-finetune
+# to generate training_data.json from the VC dataset.

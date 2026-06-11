@@ -1,0 +1,36 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System dependencies for PDF processing
+RUN apt-get update && apt-get install -y \
+    gcc g++ \
+    libmupdf-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir \
+        fastapi uvicorn[standard] \
+        pdfplumber PyMuPDF \
+        sentence-transformers chromadb \
+        anthropic openai \
+        pydantic pydantic-settings \
+        python-multipart aiofiles \
+        python-dotenv neo4j \
+        numpy scikit-learn \
+        rich tqdm
+
+# Copy application code
+COPY backend/ ./backend/
+COPY data/raw/vc_dataset.json ./data/raw/vc_dataset.json
+COPY .env.example ./.env
+
+# Create necessary directories
+RUN mkdir -p data/embeddings/chroma_db data/raw/uploads models/finetuned logs
+
+EXPOSE 8000
+
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
